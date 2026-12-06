@@ -7,7 +7,8 @@ Sentiment classification with a Claude Synthesizer that explains borderline pred
 ```
 text -> SentimentInferencer.analyze (distilbert-base-uncased-finetuned-sst-2-english)
      -> InferenceResult {label, score, is_edge_case, word_count, char_count}
-     -> is_edge_case(score)?  EDGE_CASE_LOW <= score <= EDGE_CASE_HIGH (0.55–0.75)
+     -> band(score): HIGH >= 0.80 | AMBIGUOUS 0.55–0.79 | LOW < 0.55
+     -> is_edge_case = band != HIGH
           yes -> Claude Synthesizer -> {explanation, confidence_note, suggestion}
           no  -> pass through
      -> metrics (sklearn) + Streamlit dashboard
@@ -23,11 +24,17 @@ text -> SentimentInferencer.analyze (distilbert-base-uncased-finetuned-sst-2-eng
 | `app/dashboard.py` | Streamlit UI |
 | `tests/` | inference, metrics, synthesizer tests |
 
-## Confidence routing
-Current code: single borderline band 0.55–0.75. The portfolio standard is HIGH >= 0.80, AMBIGUOUS 0.55–0.79, LOW < 0.55. **TODO (owner decision):** align the thresholds; scores 0.76–0.79 are currently not routed to Claude and there is no LOW handling. Not changed in this docs pass.
+## Confidence routing (portfolio three-band standard)
+| Band | Score | Behaviour |
+|---|---|---|
+| HIGH | >= 0.80 | Pass through, no Claude call |
+| AMBIGUOUS | 0.55–0.79 | Claude Synthesizer explains the ambiguity |
+| LOW | < 0.55 | Claude Synthesizer called and the result is flagged for human review in the UI |
 
-## Known inconsistency
-`CLAUDE.md` names `claude-sonnet-4-6`; `src/claude_synthesizer.py` uses `claude-sonnet-5`. **TODO:** pick one source of truth.
+`band()` and `is_edge_case()` live in `src/inference.py`; thresholds are `CONFIDENCE_HIGH` and `EDGE_CASE_LOW` in `src/__init__.py`. `InferenceResult` carries a `band` field. For this binary classifier the top softmax score is always >= 0.50, so LOW covers only 0.50–0.54.
+
+## Model name
+Code and `CLAUDE.md` agree on `claude-sonnet-5` (`src/claude_synthesizer.py` is the source of truth).
 
 ## Risk view (ISO 14971-style, informal)
 | Hazard | Control |

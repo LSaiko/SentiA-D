@@ -4,14 +4,16 @@ Sentiment analysis with a Claude Synthesizer for borderline cases.
 
 ## Claude role: Synthesizer
 
-Claude receives **only borderline predictions** (confidence in the 0.55–0.75
-band) and returns a plain-English explanation of *why* the case is ambiguous.
+Claude receives **only non-HIGH predictions** (AMBIGUOUS 0.55–0.79, or LOW
+below 0.55) and returns a plain-English explanation of *why* the case is
+uncertain. HIGH (>= 0.80) is passed through with no Claude call. LOW results are
+flagged for human review.
 
 **NEVER reclassifies.** The HF model owns the label; Claude only explains.
 
 ```python
-EDGE_CASE_LOW  = 0.55
-EDGE_CASE_HIGH = 0.75
+CONFIDENCE_HIGH = 0.80   # HIGH >= 0.80 | AMBIGUOUS 0.55-0.79 | LOW < 0.55
+EDGE_CASE_LOW   = 0.55   # lower bound of AMBIGUOUS
 ```
 
 ## Chart palette (mirrors grr-analysis-tool)
@@ -25,7 +27,7 @@ EDGE_COLOR     = "#f59e0b"  # amber-500
 
 ## Claude API contract
 
-- model: `claude-sonnet-4-6`
+- model: `claude-sonnet-5` (matches `src/claude_synthesizer.py`)
 - max_tokens: 300
 - response_format: JSON `{ explanation, confidence_note, suggestion }`
 

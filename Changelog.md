@@ -1,6 +1,12 @@
 # Changelog — SentiA-D
 
-## Unreleased (branch `docs/claude-docs-and-model-cards`)
+## Unreleased (branch `fix/sentia-band-and-model`)
+- Routing now follows the portfolio three-band standard: HIGH >= 0.80 pass-through, AMBIGUOUS 0.55–0.79 to Claude, LOW < 0.55 to Claude and flagged. Previously only 0.55–0.75 was routed, so 0.76–0.79 was missed and LOW was unhandled.
+- New `band()` helper, `CONFIDENCE_HIGH = 0.80` constant (replaces `EDGE_CASE_HIGH = 0.75`), `InferenceResult.band` field, band passed in the Synthesizer prompt, dashboard updated.
+- Model name reconciled on `claude-sonnet-5` (code is source of truth); `CLAUDE.md` corrected from `claude-sonnet-4-6`.
+- Tests updated and extended (16 pass locally).
+
+## Docs (branch `docs/claude-docs-and-model-cards`)
 - Docs: add `overview_architecture.md`, `MODEL_CARD.md`, this changelog. Flags two TODOs: band thresholds vs portfolio standard, and Claude model name mismatch.
 
 ## 2026-07-01

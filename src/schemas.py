@@ -9,6 +9,7 @@ class InferenceResult(BaseModel):
     label: Literal["POSITIVE", "NEGATIVE"]
     score: float = Field(ge=0.0, le=1.0)
     is_edge_case: bool
+    band: Literal["HIGH", "AMBIGUOUS", "LOW"]
     word_count: int
     char_count: int
 

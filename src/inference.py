@@ -1,7 +1,7 @@
 """HF sentiment pipeline, loaded once per SentimentInferencer instance."""
 import logging
 
-from . import EDGE_CASE_HIGH, EDGE_CASE_LOW
+from . import CONFIDENCE_HIGH, EDGE_CASE_LOW
 from .schemas import InferenceResult
 
 MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
@@ -32,10 +32,19 @@ class SentimentInferencer:
             label=result["label"],
             score=result["score"],
             is_edge_case=is_edge_case(result["score"]),
+            band=band(result["score"]),
             word_count=word_count,
             char_count=len(text),
         )
 
 
+def band(score: float) -> str:
+    """HIGH >= 0.80 (pass through) | AMBIGUOUS 0.55-0.79 | LOW < 0.55."""
+    if score >= CONFIDENCE_HIGH:
+        return "HIGH"
+    return "AMBIGUOUS" if score >= EDGE_CASE_LOW else "LOW"
+
+
 def is_edge_case(score: float) -> bool:
-    return EDGE_CASE_LOW <= score <= EDGE_CASE_HIGH
+    """True for AMBIGUOUS and LOW: everything below HIGH goes to the Synthesizer."""
+    return band(score) != "HIGH"

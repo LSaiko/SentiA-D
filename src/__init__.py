@@ -1,6 +1,7 @@
-# Chart palette + edge-case band. Single source of truth; see CLAUDE.md.
-EDGE_CASE_LOW = 0.55
-EDGE_CASE_HIGH = 0.75
+# Chart palette + confidence bands. Single source of truth; see CLAUDE.md.
+# Portfolio three-band standard: HIGH >= 0.80 | AMBIGUOUS 0.55-0.79 | LOW < 0.55
+CONFIDENCE_HIGH = 0.80
+EDGE_CASE_LOW = 0.55  # lower bound of AMBIGUOUS; below this is LOW
 
 POSITIVE_COLOR = "#22c55e"  # green-500
 NEGATIVE_COLOR = "#ef4444"  # red-500

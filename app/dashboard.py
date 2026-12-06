@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from src import (
-    EDGE_CASE_HIGH,
+    CONFIDENCE_HIGH,
     EDGE_CASE_LOW,
     NEGATIVE_COLOR,
     NEUTRAL_COLOR,
@@ -45,7 +45,7 @@ with st.sidebar:
     st.header("Edge-case band")
     low, high = st.slider(
         "Confidence range routed to the Synthesizer",
-        0.0, 1.0, (EDGE_CASE_LOW, EDGE_CASE_HIGH), 0.01,
+        0.0, 1.0, (EDGE_CASE_LOW, CONFIDENCE_HIGH), 0.01,
     )
     with st.expander("Model info"):
         st.write(f"**Classifier:** `{HF_MODEL}`")
@@ -61,7 +61,7 @@ with st.sidebar:
 text = st.text_area("Text to analyze", key="input_text", height=120)
 if st.button("Analyze", type="primary") and text.strip():
     r = _inferencer().analyze(text)
-    edge = low <= r.score <= high  # honor the sidebar sliders, not just constants
+    edge = r.score < high  # AMBIGUOUS or LOW; honors the sidebar slider, not just constants
     st.session_state.last = r
     st.session_state.history.append({
         "Timestamp": datetime.now().strftime("%H:%M:%S"),
@@ -84,10 +84,11 @@ if "last" in st.session_state:
 
     # ── 4. Claude Insight panel (edge cases only) ────────────────────────────
     if edge:
+        flag = " **LOW — flag for human review.**" if r.score < low else ""
         st.info(
-            f"**Synthesizer** — this result sits in the {low:.0%}–{high:.0%} "
-            "ambiguous band. Run the Synthesizer for a plain-English explanation "
-            "of why it's uncertain.",
+            f"**Synthesizer** — confidence {r.score:.0%} is below the {high:.0%} HIGH "
+            f"threshold ({r.band}).{flag} Run the Synthesizer for a plain-English "
+            "explanation of why it's uncertain.",
             icon="🧩",
         )
 

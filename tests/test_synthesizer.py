@@ -33,8 +33,26 @@ def _install_fake_anthropic(monkeypatch, create):
 
 
 def test_borderline_band():
-    assert cs.is_borderline(0.55) and cs.is_borderline(0.75)
-    assert not cs.is_borderline(0.54) and not cs.is_borderline(0.99)
+    # AMBIGUOUS 0.55-0.79 and LOW < 0.55 go to the Synthesizer; HIGH >= 0.80 passes through
+    assert cs.is_borderline(0.55) and cs.is_borderline(0.79) and cs.is_borderline(0.54)
+    assert not cs.is_borderline(0.80) and not cs.is_borderline(0.99)
+
+
+def test_model_name_is_claude_sonnet_5():
+    assert cs.MODEL == "claude-sonnet-5"
+
+
+def test_prompt_includes_band(monkeypatch):
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return Msg(_GOOD_JSON)
+
+    Msg = _install_fake_anthropic(monkeypatch, create)
+    cs.explain("meh", "POSITIVE", 0.52)
+    assert "Band: LOW" in seen["messages"][0]["content"]
+    assert seen["model"] == "claude-sonnet-5"
 
 
 def test_returns_insight_schema(monkeypatch):

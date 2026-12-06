@@ -1,7 +1,7 @@
 """Claude Synthesizer role.
 
-Receives ONLY borderline predictions (55%–75% confidence) and explains, in
-plain English, *why* the result is ambiguous. It NEVER reclassifies — the
+Receives ONLY non-HIGH predictions (AMBIGUOUS 55%–79%, or LOW below 55%) and
+explains, in plain English, *why* the result is uncertain. It NEVER reclassifies — the
 distilBERT label is authoritative. The role boundary is the SYSTEM_PROMPT
 constant below, kept verbatim so it is auditable at a glance.
 """
@@ -11,7 +11,7 @@ import os
 import time
 from datetime import datetime, timezone
 
-from .inference import is_edge_case  # single source; no duplicated band check
+from .inference import band, is_edge_case  # single source; no duplicated band check
 from .schemas import ClauseInsight
 
 is_borderline = is_edge_case  # back-compat alias
@@ -24,9 +24,11 @@ log = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """
 You are the Synthesizer component of a sentiment analysis pipeline.
-You receive predictions that fall in the ambiguous confidence band
-(55%–75%) from a distilBERT classifier. Your job is to explain, in
-plain English, why this result might be uncertain — not to reclassify.
+You receive predictions below the HIGH confidence threshold (80%) from a
+distilBERT classifier: AMBIGUOUS (55%–79%) or LOW (below 55%). Your job is to
+explain, in plain English, why this result might be uncertain — not to
+reclassify. For LOW predictions, also say the result should be flagged for
+human review.
 
 Always respond with valid JSON only. No preamble, no markdown fences.
 Schema: { "explanation": str, "confidence_note": str, "suggestion": str }
@@ -42,7 +44,8 @@ def explain(text: str, label: str, confidence: float) -> ClauseInsight:
     from anthropic import Anthropic  # ponytail: lazy import, keeps import cheap
 
     client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-    prompt = f"Text: {text!r}\nLabel: {label}\nConfidence: {confidence:.0%}"
+    prompt = (f"Text: {text!r}\nLabel: {label}\nConfidence: {confidence:.0%}"
+              f"\nBand: {band(confidence)}")
 
     for attempt in range(RETRIES):
         try:

@@ -9,7 +9,7 @@
 | Claude Synthesizer | Explains borderline predictions only; never changes the label; JSON `{explanation, confidence_note, suggestion}`; `max_tokens=300` |
 
 ## Routing
-Scores in 0.55–0.75 are borderline and routed to Claude (see `overview_architecture.md` for the gap vs the portfolio three-band standard).
+Three-band routing: HIGH >= 0.80 passes through; AMBIGUOUS 0.55–0.79 and LOW < 0.55 go to Claude (LOW also flagged for human review). See `overview_architecture.md`.
 
 ## Data / evaluation
 Training data: the upstream checkpoint's (SST-2 per its name); not trained here. Evaluation results: **TODO**. `src/metrics.py` computes accuracy/precision/recall/F1 but no results are recorded in the repo.

@@ -2,7 +2,7 @@ import logging
 
 import pytest
 
-from src.inference import SentimentInferencer, is_edge_case
+from src.inference import SentimentInferencer, band, is_edge_case
 from src.schemas import InferenceResult
 
 
@@ -28,11 +28,18 @@ def test_negative_classification():
 
 
 # ── pure-logic / mocked tests (always run) ───────────────────────────────────
+def test_band_boundaries():
+    assert band(0.80) == "HIGH" and band(0.99) == "HIGH"
+    assert band(0.79) == "AMBIGUOUS" and band(0.55) == "AMBIGUOUS"
+    assert band(0.549) == "LOW" and band(0.50) == "LOW"
+    assert is_edge_case(0.79) and is_edge_case(0.52) and not is_edge_case(0.80)
+
+
 def test_edge_case_flagging():
     assert is_edge_case(0.65) is True
     result = _fake_inferencer(lambda *a, **k: [{"label": "POSITIVE", "score": 0.65}]
                               ).analyze("meh")
-    assert result.is_edge_case is True
+    assert result.is_edge_case is True and result.band == "AMBIGUOUS"
 
 
 def test_truncation_warning(caplog):
@@ -44,8 +51,8 @@ def test_truncation_warning(caplog):
 
 
 def test_inference_result_bounds():
-    InferenceResult(label="POSITIVE", score=0.9, is_edge_case=False,
+    InferenceResult(label="POSITIVE", score=0.9, is_edge_case=False, band="HIGH",
                     word_count=1, char_count=2)
     with pytest.raises(ValueError):
-        InferenceResult(label="MAYBE", score=0.9, is_edge_case=False,
+        InferenceResult(label="MAYBE", score=0.9, is_edge_case=False, band="HIGH",
                         word_count=1, char_count=2)

@@ -4,7 +4,7 @@
 
 Sentiment analysis with a **Claude Synthesizer** for borderline cases.
 
-An HF pipeline classifies text. Predictions in the **0.55–0.75** confidence band
+An HF pipeline classifies text. Predictions below **0.80** (AMBIGUOUS 0.55–0.79, LOW < 0.55)
 are routed to Claude, which explains *why* the case is ambiguous — it never
 changes the label.
 
