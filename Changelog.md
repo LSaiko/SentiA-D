@@ -10,6 +10,9 @@
 - Model name reconciled on `claude-sonnet-5` (code is source of truth); `CLAUDE.md` corrected from `claude-sonnet-4-6`.
 - Tests updated and extended (16 pass locally).
 
+## Unreleased (branch `docs/sentia-sleep-comment`)
+- Comment only: `src/claude_synthesizer.py` backoff line now reads "waits 5s then 10s between the 3 attempts; no sleep after the last" (the old `5s → 10s → 20s` comment was wrong; no behaviour change).
+
 ## Docs (branch `docs/claude-docs-and-model-cards`)
 - Docs: add `overview_architecture.md`, `MODEL_CARD.md`, this changelog. Flags two TODOs: band thresholds vs portfolio standard, and Claude model name mismatch.
 
