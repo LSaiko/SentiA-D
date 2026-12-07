@@ -61,7 +61,7 @@ def explain(text: str, label: str, confidence: float) -> ClauseInsight:
             log.warning("Synthesizer attempt %d/%d failed", attempt + 1, RETRIES,
                         exc_info=True)
             if attempt < RETRIES - 1:
-                time.sleep(5 * (2 ** attempt))  # 5s → 10s → 20s
+                time.sleep(5 * (2 ** attempt))  # waits 5s then 10s between the 3 attempts; no sleep after the last
 
     # All retries exhausted → graceful fallback so the pipeline never crashes.
     return ClauseInsight(
