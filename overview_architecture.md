@@ -18,7 +18,7 @@ text -> SentimentInferencer.analyze (distilbert-base-uncased-finetuned-sst-2-eng
 | Path | Role |
 |---|---|
 | `src/inference.py` | HF pipeline wrapper, loaded once; truncates at 512 tokens, warns above 450 words |
-| `src/claude_synthesizer.py` | Synthesizer; `max_tokens=300`, 3 retries; role boundary is the `SYSTEM_PROMPT` constant |
+| `src/claude_synthesizer.py` | Synthesizer; `max_tokens=300`; `RETRIES = 3` attempts with exponential backoff: waits of 5 s, then 10 s between attempts (no wait after the last attempt; on total failure a fallback message is returned); role boundary is the `SYSTEM_PROMPT` constant |
 | `src/metrics.py` | Accuracy / precision / recall / F1 |
 | `src/schemas.py` | Pydantic v2 models |
 | `app/dashboard.py` | Streamlit UI |
