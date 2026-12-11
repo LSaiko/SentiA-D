@@ -1,6 +1,8 @@
 # Changelog — SentiA-D
 
 ## Unreleased (branch `docs/rebuild-readme`)
+- Fix: repo and palette-credit links in `app/dashboard.py` pointed at `yang-k-calvin`; now `LSaiko/SentiA-D` and `LSaiko/grr-analysis-tool`.
+- Feature: dashboard "Explain with Claude" button for borderline results via new `explain_if_configured()` / `has_api_key()` in `src/claude_synthesizer.py`; no-op (no network) without `ANTHROPIC_API_KEY` or for HIGH results. 3 new offline tests.
 - Docs: rebuild `README.md` (what it is, architecture and three-band routing, quickstart, Python usage, evaluation status, tests, layout, limitations, license) in the structure of NER-ET; no evaluation numbers added because none exist in the repo.
 
 ## Unreleased (branch `docs/sentia-backoff-5-10-20`)

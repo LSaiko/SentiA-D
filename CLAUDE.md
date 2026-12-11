@@ -37,4 +37,4 @@ EDGE_COLOR     = "#f59e0b"  # amber-500
 - `src/claude_synthesizer.py` — Synthesizer role
 - `src/metrics.py` — classification metrics
 - `src/schemas.py` — Pydantic v2 models
-- `app/dashboard.py` — Streamlit entry point
+- `app/dashboard.py` — Streamlit entry point (opt-in "Explain with Claude" button; needs `ANTHROPIC_API_KEY`)

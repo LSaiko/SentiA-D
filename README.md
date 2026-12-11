@@ -83,9 +83,9 @@ if is_borderline(result.score):          # AMBIGUOUS or LOW
 
 `explain()` reads `ANTHROPIC_API_KEY` from the environment.
 
-Note: the Streamlit dashboard currently shows the band, the edge-case flag and a Synthesizer
-notice for borderline results; it does not call `explain()` itself. The Synthesizer is used via
-the Python API above.
+The Streamlit dashboard shows the band and edge-case flag for borderline results and, when
+`ANTHROPIC_API_KEY` is set, an "Explain with Claude" button that calls `explain()` on demand.
+Without a key the button is replaced by a hint and no network call is made.
 
 ## Evaluation
 
