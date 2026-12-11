@@ -18,11 +18,12 @@ from src import (
     POSITIVE_COLOR,
 )
 from src.claude_synthesizer import MODEL as CLAUDE_MODEL
+from src.claude_synthesizer import explain_if_configured, has_api_key
 from src.inference import MODEL as HF_MODEL
 from src.inference import SentimentInferencer
 from src.metrics import edge_case_count, label_distribution
 
-REPO_URL = "https://github.com/yang-k-calvin/SentiA-D"
+REPO_URL = "https://github.com/LSaiko/SentiA-D"
 LABEL_COLORS = {"POSITIVE": POSITIVE_COLOR, "NEGATIVE": NEGATIVE_COLOR}
 
 st.set_page_config(page_title="SentiA-D", page_icon="🎭", layout="wide")
@@ -54,7 +55,7 @@ with st.sidebar:
     st.divider()
     st.caption(
         "Chart palette mirrors "
-        "[grr-analysis-tool](https://github.com/yang-k-calvin/grr-analysis-tool)."
+        "[grr-analysis-tool](https://github.com/LSaiko/grr-analysis-tool)."
     )
 
 # ── 2. Input panel ───────────────────────────────────────────────────────────
@@ -63,6 +64,8 @@ if st.button("Analyze", type="primary") and text.strip():
     r = _inferencer().analyze(text)
     edge = r.score < high  # AMBIGUOUS or LOW; honors the sidebar slider, not just constants
     st.session_state.last = r
+    st.session_state.last_text = text
+    st.session_state.pop("insight", None)  # stale explanation from the previous text
     st.session_state.history.append({
         "Timestamp": datetime.now().strftime("%H:%M:%S"),
         "Text": text[:60] + ("…" if len(text) > 60 else ""),
@@ -91,6 +94,19 @@ if "last" in st.session_state:
             "explanation of why it's uncertain.",
             icon="🧩",
         )
+        if not has_api_key():
+            st.caption("Set `ANTHROPIC_API_KEY` to enable the Synthesizer explanation.")
+        elif st.button("Explain with Claude"):
+            with st.spinner("Asking the Synthesizer…"):
+                st.session_state.insight = explain_if_configured(
+                    st.session_state.last_text, r.label, r.score)
+        insight = st.session_state.get("insight")
+        if insight:
+            st.write(f"**Why:** {insight.explanation}")
+            if insight.confidence_note:
+                st.write(f"**Confidence:** {insight.confidence_note}")
+            if insight.suggestion:
+                st.write(f"**Suggestion:** {insight.suggestion}")
 
 # ── 5. Session metrics ───────────────────────────────────────────────────────
 if st.session_state.history:

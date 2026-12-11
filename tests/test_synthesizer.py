@@ -89,3 +89,22 @@ def test_full_failure_fallback(monkeypatch):
     assert calls["n"] == cs.RETRIES
     assert "unavailable" in insight.explanation.lower()
     assert insight.confidence_note == ""
+
+
+def test_explain_if_configured_skips_without_key(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(cs, "explain", lambda *a: pytest.fail("must not call API"))
+    assert cs.explain_if_configured("meh", "POSITIVE", 0.6) is None
+
+
+def test_explain_if_configured_skips_high_confidence(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setattr(cs, "explain", lambda *a: pytest.fail("HIGH must pass through"))
+    assert cs.explain_if_configured("great", "POSITIVE", 0.95) is None
+
+
+def test_explain_if_configured_calls_explain_for_borderline(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    sentinel = object()
+    monkeypatch.setattr(cs, "explain", lambda *a: sentinel)
+    assert cs.explain_if_configured("meh", "POSITIVE", 0.6) is sentinel

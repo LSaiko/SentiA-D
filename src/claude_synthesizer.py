@@ -70,3 +70,17 @@ def explain(text: str, label: str, confidence: float) -> ClauseInsight:
         suggestion="",
         triggered_at=datetime.now(timezone.utc),
     )
+
+
+def has_api_key() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+def explain_if_configured(text: str, label: str, confidence: float):
+    """Call explain() only for borderline results with an API key set; else None.
+
+    Never touches the network otherwise, so the dashboard and tests stay offline-safe.
+    """
+    if not has_api_key() or not is_borderline(confidence):
+        return None
+    return explain(text, label, confidence)
